@@ -153,42 +153,62 @@ document.addEventListener("DOMContentLoaded", () => {
   const closeTocBtn = document.getElementById("closeTocBtn");
   const tocModal = document.getElementById("tocModal");
 
-
   // --- 1. 代码高亮 & 复制 & 行号 ---
-  if (typeof hljs !== 'undefined') {
-    hljs.highlightAll();
-  }
-
-  document.querySelectorAll("pre").forEach((pre) => {
-    const code = pre.querySelector("code");
-    if (!code) return;
-
-    const codeText = code.textContent || "";
-    const lines = codeText.split('\n');
+  // 注意：必须先按文本提取行号，再执行 highlight，否则 DOM 会被破坏！
+  
+  document.querySelectorAll("pre code").forEach((code) => {
+    // 1. 获取纯文本
+    let codeText = code.textContent || "";
+    let lines = codeText.split('\n');
     if (lines.length > 0 && lines[lines.length - 1].trim() === '') lines.pop();
 
-    const highlightedLines = code.innerHTML.split('\n');
+    // 2. 强制 highlight.js 高亮这段代码
+    let highlightedHtml = "";
+    if (typeof hljs !== 'undefined') {
+      // 获取语言类名
+      let langClass = Array.from(code.classList).find(c => c.startsWith("language-"));
+      let lang = langClass ? langClass.replace("language-", "") : "";
+      
+      try {
+        if (lang && hljs.getLanguage(lang)) {
+          highlightedHtml = hljs.highlight(codeText, { language: lang }).value;
+        } else {
+          highlightedHtml = hljs.highlightAuto(codeText).value;
+        }
+      } catch (e) {
+        highlightedHtml = codeText; // 高亮失败则用纯文本
+      }
+    } else {
+      highlightedHtml = codeText;
+    }
+
+    // 3. 将高亮后的 HTML 按行安全切分并添加行号
+    const pre = code.parentElement;
+    const highlightedLines = highlightedHtml.split('\n');
     
     let newHtml = '';
     lines.forEach((_, index) => {
       newHtml += `<div class="code-line">`;
       newHtml += `<span class="line-num">${index + 1}</span>`;
+      // 如果这行没有内容，填充空格防止高度塌陷
       newHtml += `<span class="line-text">${highlightedLines[index] || ' '}</span>`;
       newHtml += `</div>`;
     });
 
+    // 4. 替换内容
     code.innerHTML = newHtml;
     pre.classList.add("has-line-numbers");
-
-    let lang = "code";
-    const classList = Array.from(code.classList);
-    const langClass = classList.find(c => c.startsWith("language-") || c.startsWith("lang-")) || classList.find(c => c !== "hljs");
-
-    if (langClass) {
-      lang = langClass.replace("language-", "").replace("lang-", "");
-    }
-    pre.setAttribute("data-lang", lang);
     
+    // 5. 提取语言标签写到 pre 上
+    let displayLang = "code";
+    const classList = Array.from(code.classList);
+    const langClass = classList.find(c => c.startsWith("language-") || c.startsWith("lang-"));
+    if (langClass) {
+      displayLang = langClass.replace("language-", "").replace("lang-", "");
+    }
+    pre.setAttribute("data-lang", displayLang);
+    
+    // 6. 绑定复制按钮
     pre.addEventListener("click", (e) => {
       const rect = pre.getBoundingClientRect();
       if (e.clientY - rect.top < 40 && e.clientX > rect.right - 100) {
