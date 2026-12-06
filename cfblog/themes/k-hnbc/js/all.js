@@ -153,53 +153,18 @@ document.addEventListener("DOMContentLoaded", () => {
   const closeTocBtn = document.getElementById("closeTocBtn");
   const tocModal = document.getElementById("tocModal");
 
-  // --- 1. 代码高亮 & 复制 & 行号 ---
-  // 注意：必须先按文本提取行号，再执行 highlight，否则 DOM 会被破坏！
-  
+  // --- 1. 代码高亮 & 复制 & 行号 (最终完美版) ---
   document.querySelectorAll("pre code").forEach((code) => {
-    // 1. 获取纯文本
-    let codeText = code.textContent || "";
-    let lines = codeText.split('\n');
-    if (lines.length > 0 && lines[lines.length - 1].trim() === '') lines.pop();
-
-    // 2. 强制 highlight.js 高亮这段代码
-    let highlightedHtml = "";
-    if (typeof hljs !== 'undefined') {
-      // 获取语言类名
-      let langClass = Array.from(code.classList).find(c => c.startsWith("language-"));
-      let lang = langClass ? langClass.replace("language-", "") : "";
-      
-      try {
-        if (lang && hljs.getLanguage(lang)) {
-          highlightedHtml = hljs.highlight(codeText, { language: lang }).value;
-        } else {
-          highlightedHtml = hljs.highlightAuto(codeText).value;
-        }
-      } catch (e) {
-        highlightedHtml = codeText; // 高亮失败则用纯文本
-      }
-    } else {
-      highlightedHtml = codeText;
-    }
-
-    // 3. 将高亮后的 HTML 按行安全切分并添加行号
     const pre = code.parentElement;
-    const highlightedLines = highlightedHtml.split('\n');
     
-    let newHtml = '';
-    lines.forEach((_, index) => {
-      newHtml += `<div class="code-line">`;
-      newHtml += `<span class="line-num">${index + 1}</span>`;
-      // 如果这行没有内容，填充空格防止高度塌陷
-      newHtml += `<span class="line-text">${highlightedLines[index] || ' '}</span>`;
-      newHtml += `</div>`;
-    });
-
-    // 4. 替换内容
-    code.innerHTML = newHtml;
-    pre.classList.add("has-line-numbers");
+    // 1. 统一换行符，防止 Windows 的 \r\n 产生空白
+    let codeText = code.textContent.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    if (codeText.endsWith('\n')) codeText = codeText.slice(0, -1);
     
-    // 5. 提取语言标签写到 pre 上
+    // 2. 按行切割纯文本
+    let lines = codeText.split('\n');
+    
+    // 3. 判断语言
     let displayLang = "code";
     const classList = Array.from(code.classList);
     const langClass = classList.find(c => c.startsWith("language-") || c.startsWith("lang-"));
@@ -207,15 +172,50 @@ document.addEventListener("DOMContentLoaded", () => {
       displayLang = langClass.replace("language-", "").replace("lang-", "");
     }
     pre.setAttribute("data-lang", displayLang);
+
+    let newHtml = '';
+    
+    // 4. 逐行高亮（核心修复：每一行单独高亮，彻底杜绝跨行标签被截断的问题）
+    lines.forEach((lineText, index) => {
+      let highlightedLine = lineText;
+      
+      if (typeof hljs !== 'undefined') {
+        try {
+          // 如果知道语言，就用指定语言高亮；否则自动识别
+          if (displayLang !== "code" && hljs.getLanguage(displayLang)) {
+             highlightedLine = hljs.highlight(lineText, { language: displayLang, ignoreIllegals: true }).value;
+          } else {
+             highlightedLine = hljs.highlightAuto(lineText).value;
+          }
+        } catch (e) {
+          // 高亮失败则保持纯文本
+          highlightedLine = lineText; 
+        }
+      }
+
+      // 如果这一行没有任何内容，给一个空格占位，否则网格布局会塌陷
+      if (highlightedLine.trim() === '') {
+        highlightedLine = ' ';
+      }
+
+      newHtml += `<div class="code-line">`;
+      newHtml += `<span class="line-num">${index + 1}</span>`;
+      newHtml += `<span class="line-text">${highlightedLine}</span>`;
+      newHtml += `</div>`;
+    });
+
+    // 5. 写回页面
+    code.innerHTML = newHtml;
+    code.classList.add('hljs');
+    pre.classList.add("has-line-numbers");
     
     // 6. 绑定复制按钮
     pre.addEventListener("click", (e) => {
       const rect = pre.getBoundingClientRect();
-      if (e.clientY - rect.top < 40 && e.clientX > rect.right - 100) {
+      if (e.clientY - rect.top < 42 && e.clientX > rect.right - 100) {
         const contentToCopy = Array.from(code.querySelectorAll('.line-text'))
                                    .map(el => el.textContent)
                                    .join('\n');
-        
         navigator.clipboard.writeText(contentToCopy).then(() => {
           pre.classList.add("copied");
           setTimeout(() => pre.classList.remove("copied"), 1500);
