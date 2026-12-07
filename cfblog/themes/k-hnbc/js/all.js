@@ -157,8 +157,18 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("pre code").forEach((code) => {
     const pre = code.parentElement;
     
-    // 1. 统一换行符，防止 Windows 的 \r\n 产生空白
-    let codeText = code.textContent.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    // 1. 获取 HTML，并替换掉多余的 <br> 标签
+    let rawHtml = code.innerHTML;
+    // 将 <br>, <br/>, <br /> 替换为真正的换行符 \n
+    rawHtml = rawHtml.replace(/<br\s*\/?>/gi, '\n');
+    
+    // 2. 创建一个临时的 div，把处理过的 HTML 塞进去，提取纯文本（顺便解码 &lt; 和 &gt;）
+    let tempDiv = document.createElement('div');
+    tempDiv.innerHTML = rawHtml;
+    let codeText = tempDiv.textContent || tempDiv.innerText || "";
+    
+    // 3. 统一换行符，去掉末尾多余的空行
+    codeText = codeText.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
     if (codeText.endsWith('\n')) codeText = codeText.slice(0, -1);
     
     // 2. 按行切割纯文本
