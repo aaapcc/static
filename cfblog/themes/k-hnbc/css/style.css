@@ -197,13 +197,10 @@ body:has(.article-content:not(.rendered))::after { content: "努力加载中..."
 @keyframes spin {
   to { transform: translate(-50%, -50%) rotate(360deg); }
 }
-/* 让文章内容在 JS 执行前先隐身 */
-/*.article-content { padding: 10px 0 10px; opacity: 0; transition: opacity 0.3s ease-in-out; }
-.article-content.rendered { opacity: 1; }*/
-/*.article-content > .article-content { padding: 0px 0 10px; }*/
+
 .article-section { padding: 10px 0 10px; }
 .article-content p { margin: 10px 0; }
-.article-content a { padding: 0px 3px 0px 14px; position: relative; color: var(--accent); text-decoration: none; letter-spacing: -0.35px; background-image: linear-gradient(#c5d8de, #c5d8de); background-repeat: no-repeat; background-position: 0 calc(100% - 2px); background-size: 100% 1px; }
+.article-content a { padding: 0px 3px 0px 15px; position: relative; color: var(--accent); text-decoration: none; letter-spacing: -0.35px; background-image: linear-gradient(#c5d8de, #c5d8de); background-repeat: no-repeat; background-position: 0 calc(100% - 2px); background-size: 100% 1px; }
 .article-content a::before { content: "\e687"; position: absolute; left: 0px; top: -0.5px; font-family: "iconfont" !important; font-style: normal; -webkit-font-smoothing: antialiased; font-weight: normal; }
 .article-content a:hover { background-image: linear-gradient(var(--accent), var(--accent)); }
 
@@ -216,7 +213,7 @@ body:has(.article-content:not(.rendered))::after { content: "努力加载中..."
 .article-content th ,.article-content td { min-width: 80px; padding: 8px 10px; border: 1px solid var(--border-color-gray); }
 .article-content th { background: var(--bg-gray-color); font-weight: bold; white-space: nowrap; }
 .article-content td { word-wrap: break-word; }
-.article-content h3 { font-size: 19px; margin: 25px 0px 10px; padding-left: 16px; position: relative; }
+.article-content h3 { font-size: 20px; margin: 25px 0px 10px; padding-left: 16px; position: relative; }
 .article-content h3::before { content: "\e632"; font-family: "iconfont" !important; font-size: 12px; position: absolute; left: 0px; top: 5px; color: #338eba; }
 .article-content h3:first-child { margin-top: 10px; }
 .article-content p + h3 { margin-top: 4px !important; }
@@ -227,6 +224,7 @@ body:has(.article-content:not(.rendered))::after { content: "努力加载中..."
 .article-content li { padding: 5px 0px 0px; }
 .article-content ul li h3,.article-content ol li h3 { padding-left: 0px; }
 .article-content ul li h3::before, .article-content ol li h3::before { content: ""; }
+.article-content h4 { font-size: 18px; margin: 0px 0px 10px; padding-left: 0px; position: relative; }
 pre { position: relative; padding: 30px 0 0 0; border-radius: 5px; margin: 8px 0; overflow: hidden; }
 pre.has-line-numbers { display: grid; grid-template-columns: max-content 1fr; padding: 42px 0 8px; }
 pre code, pre code.hljs { display: contents !important; font-family: var(--mono, monospace); font-size: 13px; }
