@@ -155,6 +155,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // --- 1. 代码高亮 & 复制 & 行号 (最终防崩版) ---
   document.querySelectorAll("pre code").forEach((code) => {
+    const rogueElements = code.querySelectorAll('blockquote, p, div:not(.code-line), section, ul, ol, h1, h2, h3, h4, h5, h6');
+    rogueElements.forEach(el => {
+      code.parentElement.parentNode.insertBefore(el, code.parentElement.nextSibling);
+    });
+
     try {
       const pre = code.parentElement;
       
