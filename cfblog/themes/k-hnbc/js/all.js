@@ -153,82 +153,92 @@ document.addEventListener("DOMContentLoaded", () => {
   const closeTocBtn = document.getElementById("closeTocBtn");
   const tocModal = document.getElementById("tocModal");
 
-  // --- 1. 代码高亮 & 复制 & 行号 (彻底兼容版) ---
+  // --- 1. 代码高亮 & 复制 & 行号 (最终防崩版) ---
   document.querySelectorAll("pre code").forEach((code) => {
-    const pre = code.parentElement;
-    
-    // 1. 安全提取。防止被强制切碎
-    let rawHtml = code.innerHTML;
-    
-    // 核心：把所有的 <br> 换成换行符 \n
-    rawHtml = rawHtml.replace(/<br\s*\/?>/gi, '\n');
-    
-    // 将 HTML 塞进临时 div 中提取纯文本
-    let tempDiv = document.createElement('div');
-    tempDiv.innerHTML = rawHtml;
-    
-    // 获取纯文本，此时所有 &lt; 都会变成 <
-    let codeText = tempDiv.textContent || tempDiv.innerText || "";
-    
-    // 去掉末尾无意义的换行
-    codeText = codeText.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-    if (codeText.endsWith('\n')) codeText = codeText.slice(0, -1);
-    
-    // 按行切割
-    let lines = codeText.split('\n');
-    
-    // 识别语言
-    let displayLang = "code";
-    const classList = Array.from(code.classList);
-    const langClass = classList.find(c => c.startsWith("language-") || c.startsWith("lang-"));
-    if (langClass) {
-      displayLang = langClass.replace("language-", "").replace("lang-", "");
+    const rogueElements = code.querySelectorAll('blockquote, p, div:not(.code-line), section, ul, ol, h1, h2, h3, h4, h5, h6');
+    rogueElements.forEach(el => {
+      code.parentElement.parentNode.insertBefore(el, code.parentElement.nextSibling);
+    });
+
+    try {
+      const pre = code.parentElement;
+      
+      // 1. 获取 HTML，并替换掉多余的 <br> 标签
+      let rawHtml = code.innerHTML;
+      // 将 <br>, <br/>, <br /> 替换为真正的换行符 \n
+      rawHtml = rawHtml.replace(/<br\s*\/?>/gi, '\n');
+      
+      // 2. 创建一个临时的 div，把处理过的 HTML 塞进去，提取纯文本（顺便解码 &lt; 和 &gt;）
+      let tempDiv = document.createElement('div');
+      tempDiv.innerHTML = rawHtml;
+      let codeText = tempDiv.textContent || tempDiv.innerText || "";
+      
+      // 3. 统一换行符，去掉末尾多余的空行
+      codeText = codeText.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+      if (codeText.endsWith('\n')) codeText = codeText.slice(0, -1);
+      
+      // 按行切割纯文本
+      let lines = codeText.split('\n');
+      
+      // 判断语言
+      let displayLang = "code";
+      const classList = Array.from(code.classList);
+      const langClass = classList.find(c => c.startsWith("language-") || c.startsWith("lang-"));
+      if (langClass) {
+        displayLang = langClass.replace("language-", "").replace("lang-", "");
+      }
+      pre.setAttribute("data-lang", displayLang);
+
+      let newHtml = '';
+      
+      // 逐行高亮
+      lines.forEach((lineText, index) => {
+        let highlightedLine = lineText;
+        
+        if (typeof hljs !== 'undefined') {
+          try {
+            if (displayLang !== "code" && hljs.getLanguage(displayLang)) {
+               highlightedLine = hljs.highlight(lineText, { language: displayLang, ignoreIllegals: true }).value;
+            } else {
+               highlightedLine = hljs.highlightAuto(lineText).value;
+            }
+          } catch (e) {
+            highlightedLine = lineText; 
+          }
+        }
+
+        if (highlightedLine.trim() === '') {
+          highlightedLine = ' ';
+        }
+
+        newHtml += `<div class="code-line">`;
+        newHtml += `<span class="line-num">${index + 1}</span>`;
+        newHtml += `<span class="line-text">${highlightedLine}</span>`;
+        newHtml += `</div>`;
+      });
+
+      // 写回页面
+      code.innerHTML = newHtml;
+      code.classList.add('hljs');
+      pre.classList.add("has-line-numbers");
+      
+      // 绑定复制按钮
+      pre.addEventListener("click", (e) => {
+        const rect = pre.getBoundingClientRect();
+        if (e.clientY - rect.top < 42 && e.clientX > rect.right - 100) {
+          const contentToCopy = Array.from(code.querySelectorAll('.line-text'))
+                                     .map(el => el.textContent)
+                                     .join('\n');
+          navigator.clipboard.writeText(contentToCopy).then(() => {
+            pre.classList.add("copied");
+            setTimeout(() => pre.classList.remove("copied"), 1500);
+          }).catch((err) => console.error("复制失败: ", err));
+        }
+      });
+    } catch (err) {
+      // 如果某个代码块解析失败，打印错误，但不影响其他代码块和页面其他部分
+      console.warn("代码块渲染跳过:", err);
     }
-    pre.setAttribute("data-lang", displayLang);
-
-    let newHtml = '';
-    
-    // 2. 逐行生成，但这次不强行走 highlight 了
-    lines.forEach((lineText, index) => {
-      let highlightedLine = lineText;
-      
-      // 【注意】因为你的代码块里混入了 blockquote，如果强制逐行高亮，会把 blockquote 搞坏
-      // 所以这里为了兼容，我们用纯文本显示，或者简单包裹
-      // 如果你想要高亮，可以用 hljs.highlight(lineText, { language: displayLang }).value
-      
-      if (typeof hljs !== 'undefined' && displayLang !== "code") {
-         try {
-           highlightedLine = hljs.highlight(lineText, { language: displayLang, ignoreIllegals: true }).value;
-         } catch(e) {}
-      }
-
-      if (highlightedLine.trim() === '') {
-        highlightedLine = ' ';
-      }
-
-      newHtml += `<div class="code-line">`;
-      newHtml += `<span class="line-num">${index + 1}</span>`;
-      newHtml += `<span class="line-text">${highlightedLine}</span>`;
-      newHtml += `</div>`;
-    });
-
-    code.innerHTML = newHtml;
-    code.classList.add('hljs');
-    pre.classList.add("has-line-numbers");
-    
-    // 3. 复制按钮
-    pre.addEventListener("click", (e) => {
-      const rect = pre.getBoundingClientRect();
-      if (e.clientY - rect.top < 42 && e.clientX > rect.right - 100) {
-        const contentToCopy = Array.from(code.querySelectorAll('.line-text'))
-                                   .map(el => el.textContent)
-                                   .join('\n');
-        navigator.clipboard.writeText(contentToCopy).then(() => {
-          pre.classList.add("copied");
-          setTimeout(() => pre.classList.remove("copied"), 1500);
-        }).catch((err) => console.error("复制失败: ", err));
-      }
-    });
   });
 
 
