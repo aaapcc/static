@@ -224,7 +224,7 @@ body:has(.article-content:not(.rendered))::after { content: "努力加载中..."
 .article-content li { padding: 5px 0px 0px; }
 .article-content ul li h3,.article-content ol li h3 { padding-left: 0px; }
 .article-content ul li h3::before, .article-content ol li h3::before { content: ""; }
-.article-content h4 { font-size: 18px; margin: 0px 0px 10px; padding-left: 0px; position: relative; }
+.article-content h4 { font-size: 18px; margin: 15px 0px 10px; padding-left: 0px; position: relative; }
 
 
 pre { position: relative; padding: 30px 0 0 0; border-radius: 5px; margin: 8px 0; overflow: hidden; }
