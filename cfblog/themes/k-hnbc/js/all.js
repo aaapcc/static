@@ -499,7 +499,7 @@ document.addEventListener("DOMContentLoaded", () => {
         
         // 遍历 JSON 数组渲染
         articles.forEach(article => {
-          const href = `/article/${article.id}.html`;
+          const href = `/article/${parseInt(article.id)}.html`;
           const title = article.title;
           const isActive = currentUrl.includes(href) ? 'active' : '';
 
@@ -603,7 +603,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-
   // --- 11. 顶部导航 & 侧边栏：当前栏目高亮 (双端版) ---
   const currentPath = window.location.pathname;
   // 用 URL 解码后的路径段，避免中文/斜杠分类名匹配失败
@@ -698,8 +697,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-
-
+  // --- 12. 给文章正文的图片添加原生懒加载 ---
+  document.querySelectorAll('.article-content img').forEach(img => {
+    if (!img.hasAttribute('loading')) {
+      img.setAttribute('loading', 'lazy');
+      // 可选：增加一点渐入动画，让体验更好
+      img.style.transition = 'opacity 0.3s';
+    }
+  });
 
   // ==========================================
   // 13. 分页按钮 disabled 状态控制 (纯 JS 自动挡)
