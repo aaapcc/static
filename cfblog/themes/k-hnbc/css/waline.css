@@ -1,0 +1,99 @@
+:root {
+  --waline-color: #1d1c1a;
+  --waline-white: #fff;
+  --waline-theme-color: #21556a;
+  --waline-active-color: #216f8f;
+  --waline-text-gray: #a7a7a7;
+  --waline-comment-border-color: #e1e6ee;
+  --waline-comment-label-bgcolor: #f5f5f5;
+  --waline-avatar-size: 34px;
+  --waline-avatar-radius: 4px;
+}
+
+/*+++++++++++++++++++++++++++++++++*/
+/* 夜间模式的适配 */
+@media (prefers-color-scheme: dark) { 
+  :root {
+    --waline-color: #989898;
+    --waline-theme-color: #7894d2;
+    --waline-active-color: #6378d5;
+    --waline-text-gray: #555;
+    --waline-comment-border-color: #383839;
+    --waline-comment-label-bgcolor: #252525;
+  }
+  .wl-panel { background: none; box-shadow: none; }
+  .wl-editor:focus, .wl-input:focus { border-color: var(--waline-theme-color); background: none; }
+}
+
+[data-waline] * { box-sizing: content-box; line-height: 1.5; }
+#waline{ padding-bottom: 15px; }
+/* -------------------------
+ 1. 评论框 / 输入面板
+ ------------------------- */
+.wl-comment { margin-bottom: 15px; }
+.waline-input-avatar { width: var(--waline-avatar-size); height: var(--waline-avatar-size); border-radius: var(--waline-avatar-radius); overflow: hidden; flex-shrink: 0; }
+.waline-input-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.wl-panel{ margin: 0 !important; border: none; }
+.wl-header { padding: 0px; border: none; border-radius: 0px; }
+.wl-header-item:not(:last-child) { border-bottom: none; margin-bottom: 10px; }
+.wl-header label, .wl-header input { padding: 5px 10px; border: 1px solid var(--waline-comment-border-color); font-size: 14px; }
+.wl-header label { background-color: var(--waline-comment-label-bgcolor); border-right: none; border-radius: 4px 0px 0px 4px; font-size: 14px; }
+.wl-header input { border-radius: 0px 4px 4px 0px; }
+.wl-editor:focus, .wl-input:focus { border-color: var(--waline-theme-color); }
+.wl-editor { width: calc(100% - 22px); min-height: 66px; margin: 0; padding: 8px 10px; border: 1px solid var(--waline-comment-border-color); border-radius: 4px; }
+/* 输入面板预览区 */
+.wl-preview { padding: 0 0 10px; }
+.wl-preview hr{ display: none; }
+/* 操作按钮区 */
+.wl-footer { margin: 5px 0; }
+.wl-actions { gap: 8px; }
+.wl-footer .wl-action { margin-left: -2px; }
+.wl-footer .wl-action svg{ color: var(--waline-text-gray); }
+.wl-footer .wl-action:hover svg{ color: var(--waline-active-color); }
+.wl-emoji-popup, .wl-gif-popup { inset-inline-start: 2px; top: calc(100% + 5px); }
+.wl-btn.primary { border-radius: 4px; padding: 0px 20px; font-size: 14px; height: 28px; line-height: 1; color: var(--waline-white); }
+.wl-btn.primary:disabled { border-color: var(--waline-theme-color); background: var(--waline-theme-color); }
+/* 回复操作区 */
+.wl-reply-wrapper .wl-close { width: 20px; height: 20px; line-height: 20px; top: -10px; inset-inline-end: -6px; border-radius: 50%; background-color: var(--waline-comment-label-bgcolor); border: 1px solid var(--waline-comment-border-color); display: flex; align-items: center; justify-content: center; }
+.wl-reply-wrapper .wl-close::before { content: "\e62c"; font-family: "iconfont" !important; font-size: 10px; line-height: 1; }
+.wl-reply-wrapper .wl-close svg { display: none; }
+.wl-card-item .wl-reply-wrapper .wl-comment .waline-input-avatar { display: none !important; }
+
+@media (min-width: 581px) {
+  .wl-header { display: flex; align-items: flex-start; gap: 12px; }
+}
+
+/* 隐藏网址输入框 */
+.wl-header .wl-header-item:nth-child(3) { display: none !important; }
+/* 隐藏 Markdown Guide 按钮 */
+.wl-action[title="Markdown Guide"] { display: none !important; }
+/* 隐藏 Waline 评论框的预览按钮 */
+/* .wl-action[title="预览"] { display: none !important; } */
+
+/* -------------------------
+ 2. 评论区
+ ------------------------- */
+.wl-meta-head { padding: 8px 0 16px; }
+.wl-count { font-size: 17px; }
+.wl-sort li { font-size: 13px; }
+/* 评论区:数据列表 */
+.wl-card-item { padding: 0 !important; }
+.wl-cards .wl-user { margin-inline-end: 12px; }
+.wl-cards .wl-user .wl-user-avatar { width: var(--waline-avatar-size); height: var(--waline-avatar-size); border-radius: var(--waline-avatar-radius); }
+.wl-cards .wl-quote .wl-user .wl-user-avatar { width: 30px; height: 30px; }
+.wl-card { border-bottom: none !important; padding-bottom: 4px; }
+.wl-card .wl-head { line-height: 1; }
+.wl-card .wl-head .wl-nick { margin-inline-end: 8px; font-size: .815em; font-weight: normal; color: var(--waline-text-gray); }
+.wl-card .wl-head .wl-time { margin-inline-end: 0px; font-size: .815em; color: var(--waline-text-gray); }
+.wl-card .wl-head .wl-comment-actions { float: right; line-height: 1 }
+.wl-card .wl-head .wl-comment-actions button { font-size: .815em; color: var(--waline-text-gray); }
+.wl-card .wl-head .wl-comment-actions button svg { width: 18px; height: 18px;  }
+/* 评论区:内容 */
+.wl-card .wl-content { padding-top: 0px; margin-bottom: 10px; font-size: 15.5px; color: var(--waline-color); }
+.wl-content .vemoji, .wl-content .wl-emoji { margin: -4.5px 1px; }
+/* 评论区:内容回复模块 */
+.wl-card .wl-quote { border-inline-start: none !important; }
+.wl-card .wl-quote .wl-user { margin-inline-end: 8px; }
+/*  */
+.wl-empty { color: var(--waline-text-gray); font-size: 14px; }
+.wl-empty::before { content: "\e62a"; font-family: "iconfont" !important; display: block; font-size: 40px; opacity: 0.4; }
