@@ -18,11 +18,14 @@
     --waline-theme-color: #7894d2;
     --waline-active-color: #6378d5;
     --waline-text-gray: #555;
+    --waline-bg-color: #252525;
+    --waline-border-color: #383839;
     --waline-comment-border-color: #383839;
     --waline-comment-label-bgcolor: #252525;
   }
   .wl-panel { background: none; box-shadow: none; }
   .wl-editor:focus, .wl-input:focus { border-color: var(--waline-theme-color); background: none; }
+  .wl-emoji-popup { background: }
 }
 
 [data-waline] * { box-sizing: content-box; line-height: 1.5; }
