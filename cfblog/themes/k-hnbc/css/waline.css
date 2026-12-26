@@ -22,10 +22,11 @@
     --waline-border-color: #383839;
     --waline-comment-border-color: #383839;
     --waline-comment-label-bgcolor: #252525;
+    --waline-bg-color-hover: #444;
   }
   .wl-panel { background: none; box-shadow: none; }
   .wl-editor:focus, .wl-input:focus { border-color: var(--waline-theme-color); background: none; }
-  .wl-emoji-popup { background: }
+/*  .wl-emoji-popup .wl-emoji-preview { border: var(--waline-border); background: var(--waline-bg-color); }*/
 }
 
 [data-waline] * { box-sizing: content-box; line-height: 1.5; }
